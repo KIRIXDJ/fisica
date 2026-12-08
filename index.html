@@ -9,26 +9,65 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
+    :root {
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --ink: #0f172a;
+      --line: #e2e8f0;
     }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Números alineados en las columnas de resultados */
+    .font-extrabold, .num { font-variant-numeric: tabular-nums; }
+    mjx-container { margin: 0 !important; }
+
+    /* Pestañas */
+    .tab-btn { white-space: nowrap; }
+    .tab-btn:hover:not(.tab-active) { background-color: #e2e8f0; color: #0f172a; }
     .tab-active {
-      background-color: #2563eb;
+      background-image: linear-gradient(135deg, #2563eb, #4f46e5);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.9);
     }
     .subtab-active {
       background-color: #eff6ff;
       color: #1d4ed8;
-      border-color: #3b82f6;
+      border-color: #93c5fd;
+      box-shadow: inset 0 0 0 1px #bfdbfe;
     }
-    /* Suavizar transiciones */
-    .fade-in {
-      animation: fadeIn 0.25s ease-in-out;
-    }
+
+    /* Controles con altura táctil de 44px y foco visible */
+    input[type="number"], select { min-height: 2.75rem; transition: border-color .15s, box-shadow .15s; }
+    input[type="number"]:hover, select:hover { border-color: #94a3b8; }
+    :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+    /* Barra de pestañas: se intuye que hay más a la derecha en móvil */
+    .tab-scroll { mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 26px), transparent 100%); }
+
+    /* La cabecera es sticky: deja aire al saltar a los resultados */
+    [id^="res-"] { scroll-margin-top: 7.5rem; }
+
+    .fade-in { animation: fadeIn .25s ease-out; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { animation: none; }
+    }
+
+    /* Impresión: solo la pestaña abierta, sin controles */
+    @media print {
+      header, footer, .no-print, input, select, button { display: none !important; }
+      body { background: #fff; }
+      main { max-width: none !important; padding: 0 !important; }
+      .fade-in { animation: none; }
+      #sec-vectores, #sec-cables, #sec-dcl, #sec-cinematica, #sec-trabajo { break-inside: avoid; }
     }
   </style>
   <script>
@@ -39,10 +78,10 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
   <!-- Barra superior / Encabezado -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-lg shadow-blue-600/25">
           F
         </div>
         <div>
@@ -56,33 +95,38 @@
       </div>
 
       <!-- Selector global de gravedad (g) -->
-      <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start sm:self-auto">
-        <span class="text-xs font-semibold text-slate-600 pl-2">Gravedad ($g$):</span>
-        <button id="btn-g-981" onclick="setGravity(9.81)" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
-          9.81 m/s² (Simulacro)
-        </button>
-        <button id="btn-g-10" onclick="setGravity(10)" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
-          10 m/s²
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+          <span class="hidden sm:inline text-xs font-semibold text-slate-600 pl-2">Gravedad ($g$):</span>
+          <button id="btn-g-981" onclick="setGravity(9.81)" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition whitespace-nowrap">
+            9.81 m/s²<span class="hidden sm:inline"> (Simulacro)</span>
+          </button>
+          <button id="btn-g-10" onclick="setGravity(10)" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition whitespace-nowrap">
+            10 m/s²
+          </button>
+        </div>
+        <button onclick="window.print()" title="Imprimir el procedimiento de la pestaña abierta" class="no-print px-3 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition whitespace-nowrap">
+          Imprimir
         </button>
       </div>
     </div>
 
     <!-- Navegación principal por pestañas -->
-    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 pt-1 overflow-x-auto">
-      <div class="flex space-x-2 min-w-max">
-        <button onclick="switchTab('vectores')" id="tab-vectores" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+    <nav class="tab-scroll max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 pt-1 overflow-x-auto">
+      <div class="flex space-x-2 min-w-max" role="tablist" aria-label="Temas de física">
+        <button onclick="switchTab('vectores')" id="tab-vectores" role="tab" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
           <span>1. Suma de Vectores</span>
         </button>
-        <button onclick="switchTab('cables')" id="tab-cables" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        <button onclick="switchTab('cables')" id="tab-cables" role="tab" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
           <span>2. Equilibrio de Cables</span>
         </button>
-        <button onclick="switchTab('dcl')" id="tab-dcl" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        <button onclick="switchTab('dcl')" id="tab-dcl" role="tab" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
           <span>3. DCL y Plano Inclinado</span>
         </button>
-        <button onclick="switchTab('cinematica')" id="tab-cinematica" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        <button onclick="switchTab('cinematica')" id="tab-cinematica" role="tab" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
           <span>4. Cinemática (MRU / MRUA)</span>
         </button>
-        <button onclick="switchTab('trabajo')" id="tab-trabajo" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        <button onclick="switchTab('trabajo')" id="tab-trabajo" role="tab" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
           <span>5. Trabajo y Potencia</span>
         </button>
       </div>
@@ -99,7 +143,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Panel de Entrada -->
         <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 1</span>
               <h2 class="text-xl font-bold text-slate-900">Suma de Vectores / Fuerzas</h2>
@@ -114,7 +158,7 @@
             <!-- Fuerza 1 -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Fuerza 1 ($F_1$)
+                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Fuerza 1 (F₁)
               </h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -138,7 +182,7 @@
             <!-- Fuerza 2 -->
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Fuerza 2 ($F_2$)
+                <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Fuerza 2 (F₂)
               </h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -181,7 +225,7 @@
     <section id="sec-cables" class="tab-section hidden fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 2</span>
               <h2 class="text-xl font-bold text-slate-900">Equilibrio de Dos Cables</h2>
@@ -231,7 +275,7 @@
     <section id="sec-dcl" class="tab-section hidden fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 flex-wrap">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 3 + DCL</span>
               <h2 class="text-xl font-bold text-slate-900">DCL y Plano Inclinado</h2>
@@ -549,7 +593,7 @@
     <section id="sec-trabajo" class="tab-section hidden fade-in">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte III · Ejercicio 8</span>
               <h2 class="text-xl font-bold text-slate-900">Trabajo y Potencia Mecánica</h2>
@@ -619,8 +663,11 @@
   </main>
 
   <!-- Pie de página -->
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    Herramienta interactiva de estudio de Física · Recuerda escribir siempre las fórmulas, sustitución y unidades en tu examen.
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 space-y-1">
+    <p>Herramienta interactiva de estudio de Física · Recuerda escribir siempre las fórmulas, sustitución y unidades en tu examen.</p>
+    <p class="text-slate-400">
+      <span id="g-footer">g = 9.81 m/s²</span> · <a href="https://github.com/KIRIXDJ/fisica" class="underline decoration-slate-300 underline-offset-2 hover:text-slate-600">código abierto</a>
+    </p>
   </footer>
 
   <!-- ===================================================================== -->
@@ -651,6 +698,8 @@
         btn981.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
       }
       // Recalcular secciones dependientes de g
+      const gFooter = document.getElementById('g-footer');
+      if (gFooter) gFooter.textContent = `g = ${G} m/s²`;
       calcDCL();
       calcMRUA();
       calcTrabajo();
@@ -659,15 +708,28 @@
     // Navegación principal por pestañas
     function switchTab(tabId) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-      document.getElementById('sec-' + tabId).classList.remove('hidden');
+      const section = document.getElementById('sec-' + tabId);
+      section.classList.remove('hidden');
+      // Reinicia la animación de entrada al cambiar de pestaña
+      section.classList.remove('fade-in');
+      void section.offsetWidth;
+      section.classList.add('fade-in');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('tab-active');
         btn.classList.add('bg-slate-100', 'text-slate-700');
+        btn.setAttribute('aria-selected', 'false');
       });
       const activeBtn = document.getElementById('tab-' + tabId);
       activeBtn.classList.add('tab-active');
       activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      activeBtn.setAttribute('aria-selected', 'true');
+      // Deja visible la pestaña activa cuando la barra se desplaza en móvil
+      activeBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+
+      if (window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     // Sub-navegación de Cinemática
@@ -687,26 +749,26 @@
     // Helper para generar tarjetas de paso a paso consistentes
     function stepCard(stepTitle, formulaHtml, substitutionHtml, resultHtml) {
       return `
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <div class="font-bold text-slate-800 text-sm">${stepTitle}</div>
-          <div class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Fórmula:</span> <code class="bg-white px-2 py-0.5 rounded border border-slate-200 text-blue-700 font-mono">${formulaHtml}</code></div>
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="font-bold text-slate-900 text-sm">${stepTitle}</div>
+          <div class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Fórmula:</span> <code class="inline-block bg-blue-50 px-2 py-1 rounded-md border border-blue-100 text-blue-800 font-mono text-[11px] leading-relaxed break-words">${formulaHtml}</code></div>
           <div class="text-xs text-slate-700 leading-relaxed"><span class="font-semibold">Sustitución:</span> ${substitutionHtml}</div>
-          <div class="pt-1 text-sm font-bold text-blue-700">${resultHtml}</div>
+          <div class="pt-2 mt-1 border-t border-slate-100 text-sm font-bold text-blue-700">${resultHtml}</div>
         </div>
       `;
     }
 
     function finalBanner(items) {
       const cols = items.map(it => `
-        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
-          <div class="text-xs text-blue-100">${it.label}</div>
-          <div class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${it.value}</div>
+        <div class="bg-white/10 rounded-xl px-3 py-2.5 border border-white/15">
+          <div class="text-[11px] font-medium text-blue-100">${it.label}</div>
+          <div class="num text-lg sm:text-xl font-extrabold text-white mt-0.5 tracking-tight leading-tight break-words">${it.value}</div>
         </div>
       `).join('');
       return `
-        <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md">
-          <div class="text-xs font-bold uppercase tracking-wider text-blue-100 mb-2">Resultados Finales</div>
-          <div class="grid grid-cols-1 sm:grid-cols-${Math.min(items.length, 3)} gap-3">
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/20">
+          <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-100/90 mb-2.5">Resultados finales</div>
+          <div class="grid grid-cols-1 sm:grid-cols-${Math.min(items.length, 3)} gap-2.5">
             ${cols}
           </div>
         </div>
@@ -1471,6 +1533,29 @@
       calcPersecucion();
       calcTrabajo();
     };
+
+    // En móvil, el procedimiento queda debajo del formulario: al calcular, se baja hasta él
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || window.innerWidth >= 1024) return;
+      const action = btn.getAttribute('onclick') || '';
+      const name = (action.match(/(?:calc|loadExample)(\w+)/) || [])[1];
+      const target = name && document.getElementById('res-' + name.toLowerCase());
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    });
+
+    // Pestañas con flechas del teclado (coherente con role="tab")
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (e.target.closest('input, select, textarea')) return;
+      const tabs = [...document.querySelectorAll('.tab-btn')];
+      const i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+      if (i < 0) return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      next.click();
+      e.preventDefault();
+    });
   </script>
 </body>
 </html>
