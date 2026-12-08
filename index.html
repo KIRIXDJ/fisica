@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora y Simulador de Física para Examen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tab-active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .subtab-active {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #3b82f6;
+    }
+    /* Suavizar transiciones */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Barra superior / Encabezado -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+          F
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            Calculadora y Simulador de Física
+          </h1>
+          <p class="text-xs text-slate-500">
+            Resolución paso a paso, fórmulas, diagramas DCL y simulacro interactivo
+          </p>
+        </div>
+      </div>
+
+      <!-- Selector global de gravedad (g) -->
+      <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start sm:self-auto">
+        <span class="text-xs font-semibold text-slate-600 pl-2">Gravedad ($g$):</span>
+        <button id="btn-g-981" onclick="setGravity(9.81)" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+          9.81 m/s² (Simulacro)
+        </button>
+        <button id="btn-g-10" onclick="setGravity(10)" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+          10 m/s²
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación principal por pestañas -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 pt-1 overflow-x-auto">
+      <div class="flex space-x-2 min-w-max">
+        <button onclick="switchTab('vectores')" id="tab-vectores" class="tab-btn tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>1. Suma de Vectores</span>
+        </button>
+        <button onclick="switchTab('cables')" id="tab-cables" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>2. Equilibrio de Cables</span>
+        </button>
+        <button onclick="switchTab('dcl')" id="tab-dcl" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>3. DCL y Plano Inclinado</span>
+        </button>
+        <button onclick="switchTab('cinematica')" id="tab-cinematica" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>4. Cinemática (MRU / MRUA)</span>
+        </button>
+        <button onclick="switchTab('trabajo')" id="tab-trabajo" class="tab-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+          <span>5. Trabajo y Potencia</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 1: SUMA DE VECTORES / FUERZAS                               -->
+    <!-- =================================================================== -->
+    <section id="sec-vectores" class="tab-section fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panel de Entrada -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 1</span>
+              <h2 class="text-xl font-bold text-slate-900">Suma de Vectores / Fuerzas</h2>
+              <p class="text-xs text-slate-500 mt-1">Calcula componentes $F_x, F_y$, fuerza resultante $R$ y ángulo $\theta_R$.</p>
+            </div>
+            <button onclick="loadExampleVectores()" class="shrink-0 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition">
+              Cargar Ej. 1 Simulacro
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Fuerza 1 -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Fuerza 1 ($F_1$)
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Magnitud (N)</label>
+                  <input type="number" id="vec-f1" value="50" step="any" oninput="calcVectores()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo (°)</label>
+                  <input type="number" id="vec-a1" value="25" step="any" oninput="calcVectores()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección Y</label>
+                  <select id="vec-dir1" onchange="calcVectores()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="1" selected>Sobre eje +x (+)</option>
+                    <option value="-1">Debajo eje +x (-)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fuerza 2 -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Fuerza 2 ($F_2$)
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Magnitud (N)</label>
+                  <input type="number" id="vec-f2" value="35" step="any" oninput="calcVectores()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo (°)</label>
+                  <input type="number" id="vec-a2" value="15" step="any" oninput="calcVectores()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección Y</label>
+                  <select id="vec-dir2" onchange="calcVectores()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="1">Sobre eje +x (+)</option>
+                    <option value="-1" selected>Debajo eje +x (-)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagrama SVG de Vectores -->
+          <div class="bg-slate-900 rounded-xl p-3 flex flex-col items-center">
+            <span class="text-xs font-semibold text-slate-400 mb-1">Representación Gráfica en el Plano</span>
+            <svg id="svg-vectores" viewBox="0 0 320 200" class="w-full max-w-sm h-44"></svg>
+          </div>
+        </div>
+
+        <!-- Panel de Resultados y Paso a Paso -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Procedimiento Paso a Paso y Resultados</h3>
+          <div id="res-vectores" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 2: EQUILIBRIO DE DOS CABLES / TENSIONES                     -->
+    <!-- =================================================================== -->
+    <section id="sec-cables" class="tab-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 2</span>
+              <h2 class="text-xl font-bold text-slate-900">Equilibrio de Dos Cables</h2>
+              <p class="text-xs text-slate-500 mt-1">Halla las tensiones $T_{CA}$ y $T_{CB}$ que sostienen una carga colgante $W$.</p>
+            </div>
+            <button onclick="loadExampleCables()" class="shrink-0 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition">
+              Cargar Ej. 2 Simulacro
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Carga suspendida $W$ (N)</label>
+                <input type="number" id="cab-w" value="500" step="any" oninput="calcCables()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo Cable CA ($\theta_A$ °)</label>
+                  <input type="number" id="cab-a" value="45" step="any" oninput="calcCables()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo Cable CB ($\theta_B$ °)</label>
+                  <input type="number" id="cab-b" value="35" step="any" oninput="calcCables()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagrama SVG de Cables -->
+          <div class="bg-slate-900 rounded-xl p-3 flex flex-col items-center">
+            <span class="text-xs font-semibold text-slate-400 mb-1">Esquema de Tensiones en Equilibrio</span>
+            <svg id="svg-cables" viewBox="0 0 320 200" class="w-full max-w-sm h-44"></svg>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Procedimiento Paso a Paso y Resultados</h3>
+          <div id="res-cables" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 3: DIAGRAMA DE CUERPO LIBRE (DCL) Y PLANO INCLINADO         -->
+    <!-- =================================================================== -->
+    <section id="sec-dcl" class="tab-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte I · Ejercicio 3 + DCL</span>
+              <h2 class="text-xl font-bold text-slate-900">DCL y Plano Inclinado</h2>
+              <p class="text-xs text-slate-500 mt-1">Visualiza las flechas de fuerzas y calcula Normal ($N$), Peso ($W$) y aceleración ($a$).</p>
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+              <button onclick="loadExampleDCL('rampa')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition">
+                Ej. 3 Simulacro (20°)
+              </button>
+              <button onclick="loadExampleDCL('presion')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition">
+                Ej. Presión Abajo
+              </button>
+              <button onclick="loadExampleDCL('cuerda')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition">
+                Ej. Jalar Inclinado
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Masa del bloque $m$ (kg)</label>
+                <input type="number" id="dcl-m" value="10" step="any" min="0.1" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo rampa $\theta$ (°)</label>
+                <input type="number" id="dcl-theta" value="20" step="any" min="0" max="89" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fuerza externa $F_{\text{ext}}$ (N)</label>
+                <input type="number" id="dcl-fext" value="0" step="any" min="0" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de fuerza externa</label>
+                <select id="dcl-ftype" onchange="calcDCL()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                  <option value="none" selected>Ninguna ($0\text{ N}$)</option>
+                  <option value="down">Vertical hacia abajo (aplasta)</option>
+                  <option value="up">Vertical hacia arriba (alivia peso)</option>
+                  <option value="pull_angle">Cuerda inclinada hacia arriba ($\alpha$)</option>
+                  <option value="push_angle">Empuje inclinado hacia abajo ($\alpha$)</option>
+                  <option value="parallel_up">Paralela rampa arriba</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo de $F_{\text{ext}}$ ($\alpha$ °)</label>
+                <input type="number" id="dcl-alpha" value="30" step="any" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Coef. fricción cinética ($\mu_k$)</label>
+                <input type="number" id="dcl-mu" value="0" step="0.01" min="0" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Canvas / SVG Dinámico del DCL -->
+          <div class="bg-slate-900 rounded-xl p-3 flex flex-col items-center">
+            <div class="flex items-center justify-between w-full px-2 mb-1">
+              <span class="text-xs font-semibold text-slate-300">Diagrama de Cuerpo Libre (DCL) en Vivo</span>
+              <span class="text-[11px] text-slate-400">Flechas escaladas</span>
+            </div>
+            <svg id="svg-dcl" viewBox="0 0 360 230" class="w-full h-56"></svg>
+            <div class="flex flex-wrap justify-center gap-3 mt-2 text-[11px] text-slate-300">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Peso ($W$)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> Normal ($N$)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> $W_x / W_y$</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> $F_{\text{ext}}$</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span> Fricción ($f_k$)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Análisis del DCL y Cálculo Paso a Paso</h3>
+          <div id="res-dcl" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 4: CINEMÁTICA (MRU, ENCUENTRO, MRUA, FRENADO, PERSECUCIÓN)  -->
+    <!-- =================================================================== -->
+    <section id="sec-cinematica" class="tab-section hidden fade-in space-y-5">
+      <!-- Sub-navegación de Cinemática -->
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-2">
+        <button onclick="switchCinMode('mru')" id="sub-mru" class="cin-subbtn subtab-active px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition">
+          MRU Básico ($d = v \cdot t$)
+        </button>
+        <button onclick="switchCinMode('encuentro')" id="sub-encuentro" class="cin-subbtn bg-white border-slate-200 text-slate-600 hover:bg-slate-50 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition">
+          Encuentro de 2 Vehículos (Ej. 4)
+        </button>
+        <button onclick="switchCinMode('mrua')" id="sub-mrua" class="cin-subbtn bg-white border-slate-200 text-slate-600 hover:bg-slate-50 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition">
+          MRUA / Frenado / Caída Libre (Ej. 5, 6 y 9)
+        </button>
+        <button onclick="switchCinMode('persecucion')" id="sub-persecucion" class="cin-subbtn bg-white border-slate-200 text-slate-600 hover:bg-slate-50 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition">
+          Persecución MRU vs MRUA (Ej. 7)
+        </button>
+      </div>
+
+      <!-- SUBMODO A: MRU BÁSICO -->
+      <div id="cin-panel-mru" class="cin-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">MRU (Velocidad Constante)</h2>
+              <p class="text-xs text-slate-500">Elige qué incógnita deseas despejar.</p>
+            </div>
+            <button onclick="loadExampleMRU()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+              Cargar Ej. Práctica
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">¿Qué quieres calcular?</label>
+            <select id="mru-target" onchange="updateMRUFields(); calcMRU();" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+              <option value="d" selected>Distancia ($d = v \cdot t$)</option>
+              <option value="v">Velocidad ($v = d / t$)</option>
+              <option value="t">Tiempo ($t = d / v$)</option>
+            </select>
+          </div>
+          <div id="mru-field-d" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Distancia $d$ (metros)</label>
+            <input type="number" id="mru-d" value="1800" step="any" oninput="calcMRU()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div id="mru-field-v">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Velocidad $v$ (m/s)</label>
+            <input type="number" id="mru-v" value="15" step="any" oninput="calcMRU()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+          </div>
+          <div id="mru-field-t" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tiempo $t$</label>
+              <input type="number" id="mru-t" value="2" step="any" oninput="calcMRU()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unidad de tiempo</label>
+              <select id="mru-tunit" onchange="calcMRU()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                <option value="s">Segundos (s)</option>
+                <option value="min" selected>Minutos (min)</option>
+                <option value="h">Horas (h)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Procedimiento y Resultado</h3>
+          <div id="res-mru" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUBMODO B: ENCUENTRO DE DOS VEHÍCULOS (EJ. 4) -->
+      <div id="cin-panel-encuentro" class="cin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte II · Ejercicio 4</span>
+              <h2 class="text-lg font-bold text-slate-900">Encuentro de Dos Vehículos</h2>
+              <p class="text-xs text-slate-500">Parten uno hacia el otro, incluso si salen a distinta hora.</p>
+            </div>
+            <button onclick="loadExampleEncuentro()" class="shrink-0 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+              Cargar Ej. 4 Simulacro
+            </button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Distancia total entre A y B (km)</label>
+              <input type="number" id="enc-dist" value="400" step="any" oninput="calcEncuentro()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Velocidad Vehículo A (km/h)</label>
+                <input type="number" id="enc-va" value="80" step="any" oninput="calcEncuentro()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hora salida A (HH:MM)</label>
+                <input type="time" id="enc-ha" value="08:00" oninput="calcEncuentro()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Velocidad Vehículo B (km/h)</label>
+                <input type="number" id="enc-vb" value="100" step="any" oninput="calcEncuentro()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hora salida B (HH:MM)</label>
+                <input type="time" id="enc-hb" value="08:30" oninput="calcEncuentro()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Procedimiento Paso a Paso</h3>
+          <div id="res-encuentro" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUBMODO C: MRUA / FRENADO / CAÍDA LIBRE (EJ. 5, 6, 9) -->
+      <div id="cin-panel-mrua" class="cin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte II y III · Ejercicios 5, 6 y 9</span>
+            <h2 class="text-lg font-bold text-slate-900">MRUA, Frenado y Caída Libre</h2>
+            <p class="text-xs text-slate-500 mt-1">Carga cualquiera de los 3 problemas del simulacro o cambia tus propios datos:</p>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button onclick="loadExampleMRUA('ej5')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+                Ej. 5 (Aceleración)
+              </button>
+              <button onclick="loadExampleMRUA('ej6')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+                Ej. 6 (Frenado km/h)
+              </button>
+              <button onclick="loadExampleMRUA('ej9')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+                Ej. 9 (Caída Libre 45m)
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de problema MRUA</label>
+              <select id="mrua-mode" onchange="updateMRUAMode(); calcMRUA();" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                <option value="acel_t" selected>1. Conoces $v_i$, $a$ y tiempo $t$ (Ej. 5)</option>
+                <option value="frenado">2. Frenado hasta detenerse ($v_f = 0$) con $v_i$ y $a$ (Ej. 6)</option>
+                <option value="caida">3. Caída libre desde altura $h$ con $v_i$ (Ej. 9)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Velocidad inicial $v_i$</label>
+                <input type="number" id="mrua-vi" value="5" step="any" oninput="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Unidad de $v_i$</label>
+                <select id="mrua-vunit" onchange="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  <option value="ms" selected>m/s</option>
+                  <option value="kmh">km/h (convierte ÷ 3.6)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="mrua-box-a">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" id="mrua-label-a">Aceleración $a$ (m/s²)</label>
+              <input type="number" id="mrua-a" value="2.5" step="any" oninput="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+
+            <div id="mrua-box-t">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tiempo $t$ (segundos)</label>
+              <input type="number" id="mrua-t" value="8" step="any" oninput="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+
+            <div id="mrua-box-h" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Altura inicial de caída $h$ (m)</label>
+                <input type="number" id="mrua-h" value="45" step="any" oninput="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiempo intermedio a evaluar $t_{\text{eval}}$ (s)</label>
+                <input type="number" id="mrua-teval" value="2" step="any" oninput="calcMRUA()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Fórmulas, Sustitución y Resultados</h3>
+          <div id="res-mrua" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- SUBMODO D: PERSECUCIÓN MRU VS MRUA (EJ. 7) -->
+      <div id="cin-panel-persecucion" class="cin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte II · Ejercicio 7</span>
+              <h2 class="text-lg font-bold text-slate-900">Persecución (MRU vs MRUA)</h2>
+              <p class="text-xs text-slate-500">Un móvil pasa a velocidad constante y un patrullero parte del reposo acelerando.</p>
+            </div>
+            <button onclick="loadExamplePersecucion()" class="shrink-0 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+              Cargar Ej. 7 Simulacro
+            </button>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Vel. constante móvil ($v$)</label>
+                <input type="number" id="pers-v" value="90" step="any" oninput="calcPersecucion()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Unidad de $v$</label>
+                <select id="pers-vunit" onchange="calcPersecucion()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  <option value="kmh" selected>km/h</option>
+                  <option value="ms">m/s</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Aceleración del patrullero $a$ (m/s²)</label>
+              <input type="number" id="pers-a" value="3.0" step="any" oninput="calcPersecucion()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Procedimiento Paso a Paso</h3>
+          <div id="res-persecucion" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECCIÓN 5: TRABAJO Y POTENCIA MECÁNICA                              -->
+    <!-- =================================================================== -->
+    <section id="sec-trabajo" class="tab-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 mb-1">Parte III · Ejercicio 8</span>
+              <h2 class="text-xl font-bold text-slate-900">Trabajo y Potencia Mecánica</h2>
+              <p class="text-xs text-slate-500 mt-1">Calcula el Trabajo ($W$ en Joules) y la Potencia ($P$ en Watts).</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="loadExampleTrabajo('ej8')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold">
+                Cargar Ej. 8 Simulacro
+              </button>
+              <button onclick="loadExampleTrabajo('grua')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold">
+                Ej. Grúa Vertical
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Modo de cálculo</label>
+              <select id="trab-mode" onchange="updateTrabajoMode(); calcTrabajo();" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                <option value="fuerza" selected>1. Conociendo Fuerza ($F$), Distancia ($d$) y Ángulo ($\theta$)</option>
+                <option value="elevacion">2. Elevación vertical con Masa ($m$) y Altura ($h$)</option>
+              </select>
+            </div>
+
+            <div id="trab-box-fuerza" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Fuerza $F$ (N)</label>
+                  <input type="number" id="trab-f" value="60" step="any" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo $\theta$ (°)</label>
+                  <input type="number" id="trab-theta" value="0" step="any" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Desplazamiento $d$ (m)</label>
+                <input type="number" id="trab-d" value="15" step="any" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div id="trab-box-elevacion" class="hidden grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Masa $m$ (kg)</label>
+                <input type="number" id="trab-m" value="500" step="any" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Altura $h$ (m)</label>
+                <input type="number" id="trab-h" value="12" step="any" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tiempo empleado $t$ (segundos)</label>
+              <input type="number" id="trab-t" value="10" step="any" min="0.01" oninput="calcTrabajo()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4">Procedimiento Paso a Paso y Resultados</h3>
+          <div id="res-trabajo" class="space-y-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Herramienta interactiva de estudio de Física · Recuerda escribir siempre las fórmulas, sustitución y unidades en tu examen.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE CÁLCULO, DIAGRAMAS SVG Y RENDERIZADO PASO A PASO            -->
+  <!-- ===================================================================== -->
+  <script>
+    // Variable global de gravedad (por defecto 9.81 m/s² como en el simulacro)
+    let G = 9.81;
+
+    // Utilidades matemáticas y de formato
+    const deg2rad = (deg) => (deg * Math.PI) / 180;
+    const rad2deg = (rad) => (rad * 180) / Math.PI;
+    const fmt = (num, dec = 2) => {
+      if (!isFinite(num) || isNaN(num)) return '0.00';
+      return Number(num.toFixed(dec)).toString();
+    };
+
+    // Cambio de gravedad global
+    function setGravity(val) {
+      G = val;
+      const btn981 = document.getElementById('btn-g-981');
+      const btn10 = document.getElementById('btn-g-10');
+      if (val === 9.81) {
+        btn981.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        btn10.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+      } else {
+        btn10.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition';
+        btn981.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+      }
+      // Recalcular secciones dependientes de g
+      calcDCL();
+      calcMRUA();
+      calcTrabajo();
+    }
+
+    // Navegación principal por pestañas
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('sec-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById('tab-' + tabId);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+    }
+
+    // Sub-navegación de Cinemática
+    function switchCinMode(mode) {
+      document.querySelectorAll('.cin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('cin-panel-' + mode).classList.remove('hidden');
+
+      document.querySelectorAll('.cin-subbtn').forEach(b => {
+        b.classList.remove('subtab-active');
+        b.classList.add('bg-white', 'border-slate-200', 'text-slate-600');
+      });
+      const activeSub = document.getElementById('sub-' + mode);
+      activeSub.classList.add('subtab-active');
+      activeSub.classList.remove('bg-white', 'border-slate-200', 'text-slate-600');
+    }
+
+    // Helper para generar tarjetas de paso a paso consistentes
+    function stepCard(stepTitle, formulaHtml, substitutionHtml, resultHtml) {
+      return `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-800 text-sm">${stepTitle}</div>
+          <div class="text-xs text-slate-600"><span class="font-semibold text-slate-700">Fórmula:</span> <code class="bg-white px-2 py-0.5 rounded border border-slate-200 text-blue-700 font-mono">${formulaHtml}</code></div>
+          <div class="text-xs text-slate-700 leading-relaxed"><span class="font-semibold">Sustitución:</span> ${substitutionHtml}</div>
+          <div class="pt-1 text-sm font-bold text-blue-700">${resultHtml}</div>
+        </div>
+      `;
+    }
+
+    function finalBanner(items) {
+      const cols = items.map(it => `
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+          <div class="text-xs text-blue-100">${it.label}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${it.value}</div>
+        </div>
+      `).join('');
+      return `
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-100 mb-2">Resultados Finales</div>
+          <div class="grid grid-cols-1 sm:grid-cols-${Math.min(items.length, 3)} gap-3">
+            ${cols}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 1. SUMA DE VECTORES
+    // =========================================================================
+    function loadExampleVectores() {
+      document.getElementById('vec-f1').value = 50;
+      document.getElementById('vec-a1').value = 25;
+      document.getElementById('vec-dir1').value = '1';
+      document.getElementById('vec-f2').value = 35;
+      document.getElementById('vec-a2').value = 15;
+      document.getElementById('vec-dir2').value = '-1';
+      calcVectores();
+    }
+
+    function calcVectores() {
+      const f1 = parseFloat(document.getElementById('vec-f1').value) || 0;
+      const a1 = parseFloat(document.getElementById('vec-a1').value) || 0;
+      const dir1 = parseFloat(document.getElementById('vec-dir1').value);
+
+      const f2 = parseFloat(document.getElementById('vec-f2').value) || 0;
+      const a2 = parseFloat(document.getElementById('vec-a2').value) || 0;
+      const dir2 = parseFloat(document.getElementById('vec-dir2').value);
+
+      const f1x = f1 * Math.cos(deg2rad(a1));
+      const f1y = dir1 * f1 * Math.sin(deg2rad(a1));
+
+      const f2x = f2 * Math.cos(deg2rad(a2));
+      const f2y = dir2 * f2 * Math.sin(deg2rad(a2));
+
+      const rx = f1x + f2x;
+      const ry = f1y + f2y;
+      const r = Math.sqrt(rx * rx + ry * ry);
+      const thetaR = rx !== 0 ? rad2deg(Math.atan2(ry, rx)) : (ry >= 0 ? 90 : -90);
+
+      const sign1 = dir1 > 0 ? '+' : '-';
+      const sign2 = dir2 > 0 ? '+' : '-';
+
+      const html = `
+        ${finalBanner([
+          { label: 'Magnitud Resultante (R)', value: `${fmt(r)} N` },
+          { label: 'Ángulo Resultante (θ)', value: `${fmt(thetaR)}°` },
+          { label: 'Componentes (Rx, Ry)', value: `(${fmt(rx)}, ${fmt(ry)}) N` }
+        ])}
+        ${stepCard(
+          'Paso 1: Componentes de la Fuerza 1 (F₁)',
+          'F₁x = F₁ · cos(θ₁)  |  F₁y = ± F₁ · sen(θ₁)',
+          `F₁x = ${f1} · cos(${a1}°) = ${f1} · (${fmt(Math.cos(deg2rad(a1)), 4)}) <br/>
+           F₁y = ${sign1}${f1} · sen(${a1}°) = ${sign1}${f1} · (${fmt(Math.sin(deg2rad(a1)), 4)})`,
+          `F₁x = ${fmt(f1x)} N   |   F₁y = ${fmt(f1y)} N`
+        )}
+        ${stepCard(
+          'Paso 2: Componentes de la Fuerza 2 (F₂)',
+          'F₂x = F₂ · cos(θ₂)  |  F₂y = ± F₂ · sen(θ₂)',
+          `F₂x = ${f2} · cos(${a2}°) = ${f2} · (${fmt(Math.cos(deg2rad(a2)), 4)}) <br/>
+           F₂y = ${sign2}${f2} · sen(${a2}°) = ${sign2}${f2} · (${fmt(Math.sin(deg2rad(a2)), 4)})`,
+          `F₂x = ${fmt(f2x)} N   |   F₂y = ${fmt(f2y)} N`
+        )}
+        ${stepCard(
+          'Paso 3: Suma de componentes (Rx y Ry) y Magnitud Resultante (R)',
+          'Rx = F₁x + F₂x  |  Ry = F₁y + F₂y  |  R = √(Rx² + Ry²)',
+          `Rx = ${fmt(f1x)} + (${fmt(f2x)}) = <b>${fmt(rx)} N</b> <br/>
+           Ry = ${fmt(f1y)} + (${fmt(f2y)}) = <b>${fmt(ry)} N</b> <br/>
+           R = √((${fmt(rx)})² + (${fmt(ry)})²) = √(${fmt(rx*rx)} + ${fmt(ry*ry)})`,
+          `R = ${fmt(r)} N`
+        )}
+        ${stepCard(
+          'Paso 4: Ángulo de la resultante respecto al eje +x',
+          'θ = tan⁻¹(Ry / Rx)',
+          `θ = tan⁻¹(${fmt(ry)} / ${fmt(rx)})`,
+          `θ = ${fmt(thetaR)}° ${thetaR >= 0 ? '(sobre el eje +x)' : '(debajo del eje +x)'}`
+        )}
+      `;
+      document.getElementById('res-vectores').innerHTML = html;
+      drawVectoresSVG(f1x, f1y, f2x, f2y, rx, ry);
+    }
+
+    function drawVectoresSVG(f1x, f1y, f2x, f2y, rx, ry) {
+      const svg = document.getElementById('svg-vectores');
+      const ox = 45, oy = 100;
+      const maxVal = Math.max(Math.abs(f1x), Math.abs(f1y), Math.abs(f2x), Math.abs(f2y), Math.abs(rx), Math.abs(ry), 1);
+      const scale = 220 / maxVal;
+
+      const x1 = ox + f1x * scale, y1 = oy - f1y * scale;
+      const x2 = ox + f2x * scale, y2 = oy - f2y * scale;
+      const xr = ox + rx * scale, yr = oy - ry * scale;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#3b82f6"/></marker>
+          <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#10b981"/></marker>
+          <marker id="arr-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f59e0b"/></marker>
+        </defs>
+        <!-- Ejes -->
+        <line x1="15" y1="${oy}" x2="305" y2="${oy}" stroke="#475569" stroke-width="1.5" />
+        <line x1="${ox}" y1="15" x2="${ox}" y2="185" stroke="#475569" stroke-width="1.5" />
+        <text x="295" y="${oy - 6}" fill="#94a3b8" font-size="10">+x</text>
+        <text x="${ox + 6}" y="22" fill="#94a3b8" font-size="10">+y</text>
+        <!-- F1 -->
+        <line x1="${ox}" y1="${oy}" x2="${x1}" y2="${y1}" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#arr-blue)" />
+        <text x="${x1 + 5}" y="${y1 - 4}" fill="#60a5fa" font-size="11" font-weight="bold">F₁</text>
+        <!-- F2 -->
+        <line x1="${ox}" y1="${oy}" x2="${x2}" y2="${y2}" stroke="#10b981" stroke-width="2.5" marker-end="url(#arr-green)" />
+        <text x="${x2 + 5}" y="${y2 + 12}" fill="#34d399" font-size="11" font-weight="bold">F₂</text>
+        <!-- Resultante -->
+        <line x1="${ox}" y1="${oy}" x2="${xr}" y2="${yr}" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 2" marker-end="url(#arr-amber)" />
+        <text x="${xr + 6}" y="${yr}" fill="#fbbf24" font-size="11" font-weight="bold">R</text>
+        <circle cx="${ox}" cy="${oy}" r="3.5" fill="#fff" />
+      `;
+    }
+
+    // =========================================================================
+    // 2. EQUILIBRIO DE DOS CABLES
+    // =========================================================================
+    function loadExampleCables() {
+      document.getElementById('cab-w').value = 500;
+      document.getElementById('cab-a').value = 45;
+      document.getElementById('cab-b').value = 35;
+      calcCables();
+    }
+
+    function calcCables() {
+      const W = parseFloat(document.getElementById('cab-w').value) || 0;
+      const a = parseFloat(document.getElementById('cab-a').value) || 0;
+      const b = parseFloat(document.getElementById('cab-b').value) || 0;
+
+      const cosA = Math.cos(deg2rad(a));
+      const sinA = Math.sin(deg2rad(a));
+      const cosB = Math.cos(deg2rad(b));
+      const sinB = Math.sin(deg2rad(b));
+
+      const denom = sinA + (cosA / cosB) * sinB;
+      const tCA = denom !== 0 ? W / denom : 0;
+      const ratio = cosB !== 0 ? cosA / cosB : 0;
+      const tCB = ratio * tCA;
+
+      const html = `
+        ${finalBanner([
+          { label: 'Tensión Cable CA (T_CA)', value: `${fmt(tCA)} N` },
+          { label: 'Tensión Cable CB (T_CB)', value: `${fmt(tCB)} N` }
+        ])}
+        ${stepCard(
+          'Paso 1: Equilibrio Horizontal (∑Fx = 0)',
+          'T_CB · cos(θ_B) - T_CA · cos(θ_A) = 0  ⇒  T_CB = [cos(θ_A) / cos(θ_B)] · T_CA',
+          `T_CB · cos(${b}°) = T_CA · cos(${a}°) <br/>
+           T_CB = (${fmt(cosA, 4)} / ${fmt(cosB, 4)}) · T_CA`,
+          `T_CB = ${fmt(ratio, 4)} · T_CA`
+        )}
+        ${stepCard(
+          'Paso 2: Equilibrio Vertical (∑Fy = 0)',
+          'T_CA · sen(θ_A) + T_CB · sen(θ_B) = W',
+          `T_CA · sen(${a}°) + T_CB · sen(${b}°) = ${W} <br/>
+           ${fmt(sinA, 4)} · T_CA + (${fmt(ratio, 4)} · T_CA) · (${fmt(sinB, 4)}) = ${W} <br/>
+           (${fmt(sinA, 4)} + ${fmt(ratio * sinB, 4)}) · T_CA = ${W}  ⇒  ${fmt(denom, 4)} · T_CA = ${W}`,
+          `T_CA = ${W} / ${fmt(denom, 4)} = ${fmt(tCA)} N`
+        )}
+        ${stepCard(
+          'Paso 3: Sustituir T_CA para hallar T_CB',
+          'T_CB = ' + fmt(ratio, 4) + ' · T_CA',
+          `T_CB = ${fmt(ratio, 4)} · (${fmt(tCA)} N)`,
+          `T_CB = ${fmt(tCB)} N`
+        )}
+      `;
+      document.getElementById('res-cables').innerHTML = html;
+      drawCablesSVG(a, b, W, tCA, tCB);
+    }
+
+    function drawCablesSVG(a, b, W, tCA, tCB) {
+      const svg = document.getElementById('svg-cables');
+      const cx = 160, cy = 125;
+      const ax = 60, ay = 35;
+      const bx = 260, by = 35;
+      svg.innerHTML = `
+        <defs>
+          <marker id="arr-w" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f43f5e"/></marker>
+        </defs>
+        <!-- Techo -->
+        <line x1="30" y1="35" x2="290" y2="35" stroke="#64748b" stroke-width="3" />
+        <!-- Cuerda CA -->
+        <line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#38bdf8" stroke-width="2.5" />
+        <text x="68" y="88" fill="#38bdf8" font-size="11" font-weight="bold">T_CA = ${fmt(tCA)} N</text>
+        <text x="82" y="50" fill="#cbd5e1" font-size="10">${a}°</text>
+        <!-- Cuerda CB -->
+        <line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="#34d399" stroke-width="2.5" />
+        <text x="195" y="88" fill="#34d399" font-size="11" font-weight="bold">T_CB = ${fmt(tCB)} N</text>
+        <text x="222" y="50" fill="#cbd5e1" font-size="10">${b}°</text>
+        <!-- Peso W -->
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="185" stroke="#f43f5e" stroke-width="3" marker-end="url(#arr-w)" />
+        <text x="${cx + 10}" y="175" fill="#fb7185" font-size="11" font-weight="bold">W = ${W} N</text>
+        <!-- Nodo C -->
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#ffffff" />
+        <text x="${cx + 9}" y="${cy + 4}" fill="#ffffff" font-size="11" font-weight="bold">C</text>
+      `;
+    }
+
+    // =========================================================================
+    // 3. DIAGRAMA DE CUERPO LIBRE (DCL) Y PLANO INCLINADO
+    // =========================================================================
+    function loadExampleDCL(preset) {
+      if (preset === 'rampa') {
+        document.getElementById('dcl-m').value = 10;
+        document.getElementById('dcl-theta').value = 20;
+        document.getElementById('dcl-fext').value = 0;
+        document.getElementById('dcl-ftype').value = 'none';
+        document.getElementById('dcl-alpha').value = 0;
+        document.getElementById('dcl-mu').value = 0;
+      } else if (preset === 'presion') {
+        document.getElementById('dcl-m').value = 12;
+        document.getElementById('dcl-theta').value = 0;
+        document.getElementById('dcl-fext').value = 30;
+        document.getElementById('dcl-ftype').value = 'down';
+        document.getElementById('dcl-alpha').value = 0;
+        document.getElementById('dcl-mu').value = 0;
+      } else if (preset === 'cuerda') {
+        document.getElementById('dcl-m').value = 10;
+        document.getElementById('dcl-theta').value = 0;
+        document.getElementById('dcl-fext').value = 50;
+        document.getElementById('dcl-ftype').value = 'pull_angle';
+        document.getElementById('dcl-alpha').value = 37;
+        document.getElementById('dcl-mu').value = 0.2;
+      }
+      calcDCL();
+    }
+
+    function calcDCL() {
+      const m = parseFloat(document.getElementById('dcl-m').value) || 0;
+      const theta = parseFloat(document.getElementById('dcl-theta').value) || 0;
+      const fext = parseFloat(document.getElementById('dcl-fext').value) || 0;
+      const ftype = document.getElementById('dcl-ftype').value;
+      const alpha = parseFloat(document.getElementById('dcl-alpha').value) || 0;
+      const mu = parseFloat(document.getElementById('dcl-mu').value) || 0;
+
+      const W = m * G;
+      const Wx = W * Math.sin(deg2rad(theta)); // Paralela rampa abajo
+      const Wy = W * Math.cos(deg2rad(theta)); // Perpendicular hacia la rampa
+
+      let fPerp = 0; // Positivo = aplasta más contra la superficie; Negativo = alivia la normal
+      let fPara = 0; // Positivo = empuja hacia la derecha / rampa arriba
+      let extDesc = 'Sin fuerza externa adicional.';
+
+      if (fext > 0 && ftype !== 'none') {
+        if (ftype === 'down') {
+          fPerp = fext;
+          extDesc = `Empuje vertical hacia abajo de ${fext} N (suma a la Normal).`;
+        } else if (ftype === 'up') {
+          fPerp = -fext;
+          extDesc = `Tensión vertical hacia arriba de ${fext} N (resta a la Normal).`;
+        } else if (ftype === 'pull_angle') {
+          fPerp = -fext * Math.sin(deg2rad(alpha));
+          fPara = fext * Math.cos(deg2rad(alpha));
+          extDesc = `Cuerda inclinada hacia arriba (${alpha}°): componente vertical Fy = -${fmt(Math.abs(fPerp))} N (alivia peso) y horizontal Fx = +${fmt(fPara)} N.`;
+        } else if (ftype === 'push_angle') {
+          fPerp = fext * Math.sin(deg2rad(alpha));
+          fPara = fext * Math.cos(deg2rad(alpha));
+          extDesc = `Empuje inclinado hacia abajo (${alpha}°): componente vertical Fy = +${fmt(fPerp)} N (aplasta) y horizontal Fx = +${fmt(fPara)} N.`;
+        } else if (ftype === 'parallel_up') {
+          fPerp = 0;
+          fPara = fext;
+          extDesc = `Fuerza paralela a la superficie de ${fext} N.`;
+        }
+      }
+
+      const N = Math.max(0, Wy + fPerp);
+      const fk = mu * N;
+
+      // Análisis de aceleración a lo largo de la superficie
+      let fNet = 0;
+      let dirText = 'En reposo (a = 0)';
+      if (theta > 0 && fPara === 0) {
+        // Deslizamiento rampa abajo
+        fNet = Math.max(0, Wx - fk);
+        dirText = fNet > 0 ? 'Desliza rampa abajo' : 'Detenido por fricción';
+      } else {
+        // Fuerza externa intenta mover hacia la derecha / rampa arriba contra Wx y fk
+        const driving = fPara - Wx;
+        if (driving > fk) {
+          fNet = driving - fk;
+          dirText = theta > 0 ? 'Sube por la rampa' : 'Avanza hacia la derecha';
+        } else if (Wx - fPara > fk) {
+          fNet = (Wx - fPara) - fk;
+          dirText = 'Desliza rampa abajo';
+        } else {
+          fNet = 0;
+          dirText = 'En equilibrio / reposo';
+        }
+      }
+      const a = m > 0 ? fNet / m : 0;
+
+      const html = `
+        ${finalBanner([
+          { label: 'Peso Total (W = m·g)', value: `${fmt(W)} N` },
+          { label: 'Fuerza Normal (N)', value: `${fmt(N)} N` },
+          { label: 'Aceleración (a)', value: `${fmt(a)} m/s²` }
+        ])}
+        ${stepCard(
+          'Paso 1: Calcular el Peso (W) y sus componentes',
+          'W = m · g  |  Wx = W · sen(θ)  |  Wy = W · cos(θ)',
+          `W = ${m} kg · ${G} m/s² = <b>${fmt(W)} N</b> <br/>
+           Wx (paralela al plano) = ${fmt(W)} · sen(${theta}°) = <b>${fmt(Wx)} N</b> <br/>
+           Wy (perpendicular al plano) = ${fmt(W)} · cos(${theta}°) = <b>${fmt(Wy)} N</b>`,
+          `W = ${fmt(W)} N  |  Wx = ${fmt(Wx)} N  |  Wy = ${fmt(Wy)} N`
+        )}
+        ${stepCard(
+          'Paso 2: Calcular la Fuerza Normal (N)',
+          'N = Wy + F_perpendicular',
+          `${extDesc} <br/> N = ${fmt(Wy)} + (${fmt(fPerp)})`,
+          `N = ${fmt(N)} N`
+        )}
+        ${stepCard(
+          'Paso 3: Fricción (fk) y Aceleración (a)',
+          'fk = μk · N  |  a = ∑F_paralela / m',
+          `fk = ${mu} · ${fmt(N)} N = <b>${fmt(fk)} N</b> <br/>
+           Fuerza neta en el eje de movimiento: ∑F = ${fmt(fNet)} N (${dirText}) <br/>
+           a = ${fmt(fNet)} N / ${m} kg`,
+          `a = ${fmt(a)} m/s²`
+        )}
+      `;
+      document.getElementById('res-dcl').innerHTML = html;
+      drawDCLSVG(theta, W, N, Wx, Wy, fext, ftype, alpha, fk);
+    }
+
+    function drawDCLSVG(theta, W, N, Wx, Wy, fext, ftype, alpha, fk) {
+      const svg = document.getElementById('svg-dcl');
+      const cx = 180, cy = 125;
+      // Rotación visual de la rampa (negativa en SVG porque +y va hacia abajo)
+      const rot = -theta;
+
+      let extArrow = '';
+      if (fext > 0 && ftype !== 'none') {
+        if (ftype === 'down') {
+          extArrow = `<line x1="${cx}" y1="${cy - 65}" x2="${cx}" y2="${cy - 18}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                      <text x="${cx + 8}" y="${cy - 48}" fill="#34d399" font-size="11" font-weight="bold">F_abajo (${fext}N)</text>`;
+        } else if (ftype === 'up') {
+          extArrow = `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 68}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                      <text x="${cx + 8}" y="${cy - 55}" fill="#34d399" font-size="11" font-weight="bold">T (${fext}N)</text>`;
+        } else if (ftype === 'pull_angle') {
+          const ex = cx + 65 * Math.cos(deg2rad(alpha));
+          const ey = cy - 65 * Math.sin(deg2rad(alpha));
+          extArrow = `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                      <text x="${ex + 4}" y="${ey}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N, ${alpha}°)</text>`;
+        } else if (ftype === 'push_angle') {
+          const sx = cx - 65 * Math.cos(deg2rad(alpha));
+          const sy = cy - 65 * Math.sin(deg2rad(alpha));
+          extArrow = `<line x1="${sx}" y1="${sy}" x2="${cx - 12}" y2="${cy - 6}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                      <text x="${sx - 10}" y="${sy - 6}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N)</text>`;
+        } else if (ftype === 'parallel_up') {
+          extArrow = `<g transform="rotate(${rot}, ${cx}, ${cy})">
+                        <line x1="${cx}" y1="${cy}" x2="${cx + 68}" y2="${cy}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                        <text x="${cx + 72}" y="${cy + 4}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N)</text>
+                      </g>`;
+        }
+      }
+
+      const fricArrow = fk > 0 ? `
+        <g transform="rotate(${rot}, ${cx}, ${cy})">
+          <line x1="${cx}" y1="${cy + 14}" x2="${cx - 55}" y2="${cy + 14}" stroke="#c084fc" stroke-width="2.5" marker-end="url(#dcl-purple)" />
+          <text x="${cx - 88}" y="${cy + 28}" fill="#d8b4fe" font-size="10" font-weight="bold">fk=${fmt(fk)}N</text>
+        </g>` : '';
+
+      const compArrows = theta > 0 ? `
+        <g transform="rotate(${rot}, ${cx}, ${cy})">
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 52}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="3 2" />
+          <text x="${cx + 5}" y="${cy + 48}" fill="#fbbf24" font-size="10">Wy=${fmt(Wy)}N</text>
+          <line x1="${cx}" y1="${cy}" x2="${cx - 45}" y2="${cy}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="3 2" />
+          <text x="${cx - 95}" y="${cy - 5}" fill="#fbbf24" font-size="10">Wx=${fmt(Wx)}N</text>
+        </g>` : '';
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="dcl-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#f43f5e"/></marker>
+          <marker id="dcl-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/></marker>
+          <marker id="dcl-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#10b981"/></marker>
+          <marker id="dcl-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#c084fc"/></marker>
+        </defs>
+
+        <!-- Superficie / Plano inclinado y Bloque -->
+        <g transform="rotate(${rot}, ${cx}, ${cy})">
+          <line x1="30" y1="${cy + 18}" x2="330" y2="${cy + 18}" stroke="#64748b" stroke-width="3" />
+          <rect x="${cx - 24}" y="${cy - 18}" width="48" height="36" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+          <!-- Normal perpendicular -->
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 65}" stroke="#38bdf8" stroke-width="3" marker-end="url(#dcl-blue)" />
+          <text x="${cx - 58}" y="${cy - 54}" fill="#38bdf8" font-size="11" font-weight="bold">N = ${fmt(N)}N</text>
+        </g>
+
+        <!-- Componentes Wx y Wy -->
+        ${compArrows}
+
+        <!-- Peso siempre vertical hacia abajo -->
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 75}" stroke="#f43f5e" stroke-width="3" marker-end="url(#dcl-red)" />
+        <text x="${cx + 8}" y="${cy + 72}" fill="#fb7185" font-size="11" font-weight="bold">W = ${fmt(W)}N</text>
+
+        <!-- Fricción y Fuerza Externa -->
+        ${fricArrow}
+        ${extArrow}
+
+        <!-- Centro de masa -->
+        <circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff" />
+        ${theta > 0 ? `<text x="20" y="215" fill="#94a3b8" font-size="11">Inclinación rampa: θ = ${theta}°</text>` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 4. CINEMÁTICA (MRU, ENCUENTRO, MRUA, PERSECUCIÓN)
+    // =========================================================================
+    // 4A. MRU Básico
+    function loadExampleMRU() {
+      document.getElementById('mru-target').value = 'd';
+      updateMRUFields();
+      document.getElementById('mru-v').value = 15;
+      document.getElementById('mru-t').value = 2;
+      document.getElementById('mru-tunit').value = 'min';
+      calcMRU();
+    }
+
+    function updateMRUFields() {
+      const target = document.getElementById('mru-target').value;
+      document.getElementById('mru-field-d').classList.toggle('hidden', target === 'd');
+      document.getElementById('mru-field-v').classList.toggle('hidden', target === 'v');
+      document.getElementById('mru-field-t').classList.toggle('hidden', target === 't');
+    }
+
+    function calcMRU() {
+      const target = document.getElementById('mru-target').value;
+      const d = parseFloat(document.getElementById('mru-d').value) || 0;
+      const v = parseFloat(document.getElementById('mru-v').value) || 0;
+      const tRaw = parseFloat(document.getElementById('mru-t').value) || 0;
+      const tUnit = document.getElementById('mru-tunit').value;
+
+      let tSec = tRaw;
+      let convText = `${tRaw} s`;
+      if (tUnit === 'min') {
+        tSec = tRaw * 60;
+        convText = `${tRaw} min × 60 = <b>${tSec} s</b>`;
+      } else if (tUnit === 'h') {
+        tSec = tRaw * 3600;
+        convText = `${tRaw} h × 3600 = <b>${tSec} s</b>`;
+      }
+
+      let html = '';
+      if (target === 'd') {
+        const resD = v * tSec;
+        html = `
+          ${finalBanner([{ label: 'Distancia Recorrida (d)', value: `${fmt(resD)} m (${fmt(resD/1000, 3)} km)` }])}
+          ${stepCard('Paso 1: Convertir tiempo a segundos', '1 min = 60 s  |  1 h = 3600 s', convText, `t = ${tSec} s`)}
+          ${stepCard('Paso 2: Calcular distancia', 'd = v · t', `d = ${v} m/s · ${tSec} s`, `d = ${fmt(resD)} m`)}
+        `;
+      } else if (target === 'v') {
+        const resV = tSec > 0 ? d / tSec : 0;
+        html = `
+          ${finalBanner([{ label: 'Velocidad Constante (v)', value: `${fmt(resV)} m/s (${fmt(resV*3.6)} km/h)` }])}
+          ${stepCard('Paso 1: Convertir tiempo a segundos', '1 min = 60 s  |  1 h = 3600 s', convText, `t = ${tSec} s`)}
+          ${stepCard('Paso 2: Calcular velocidad', 'v = d / t', `v = ${d} m / ${tSec} s`, `v = ${fmt(resV)} m/s`)}
+        `;
+      } else {
+        const resT = v > 0 ? d / v : 0;
+        html = `
+          ${finalBanner([{ label: 'Tiempo Empleado (t)', value: `${fmt(resT)} s (${fmt(resT/60)} min)` }])}
+          ${stepCard('Paso 1: Calcular tiempo', 't = d / v', `t = ${d} m / ${v} m/s`, `t = ${fmt(resT)} s`)}
+        `;
+      }
+      document.getElementById('res-mru').innerHTML = html;
+    }
+
+    // 4B. Encuentro de 2 vehículos (Ej. 4)
+    function loadExampleEncuentro() {
+      document.getElementById('enc-dist').value = 400;
+      document.getElementById('enc-va').value = 80;
+      document.getElementById('enc-ha').value = '08:00';
+      document.getElementById('enc-vb').value = 100;
+      document.getElementById('enc-hb').value = '08:30';
+      calcEncuentro();
+    }
+
+    function parseTimeToHours(str) {
+      if (!str) return 0;
+      const [hh, mm] = str.split(':').map(Number);
+      return hh + (mm / 60);
+    }
+
+    function formatHoursToClock(hoursTotal) {
+      let totalMins = Math.round(hoursTotal * 60);
+      totalMins = ((totalMins % 1440) + 1440) % 1440;
+      const hh = Math.floor(totalMins / 60);
+      const mm = totalMins % 60;
+      const ampm = hh >= 12 ? 'p. m.' : 'a. m.';
+      const hh12 = hh % 12 === 0 ? 12 : hh % 12;
+      return `${hh12}:${mm.toString().padStart(2, '0')} ${ampm}`;
+    }
+
+    function calcEncuentro() {
+      const D = parseFloat(document.getElementById('enc-dist').value) || 0;
+      const vA = parseFloat(document.getElementById('enc-va').value) || 0;
+      const hA = document.getElementById('enc-ha').value;
+      const vB = parseFloat(document.getElementById('enc-vb').value) || 0;
+      const hB = document.getElementById('enc-hb').value;
+
+      const tStartA = parseTimeToHours(hA);
+      const tStartB = parseTimeToHours(hB);
+      const delayB = Math.max(0, tStartB - tStartA); // horas que B sale después de A
+
+      // dA + dB = D => vA * t + vB * (t - delayB) = D => (vA + vB)*t = D + vB * delayB
+      const denom = vA + vB;
+      const tA = denom > 0 ? (D + vB * delayB) / denom : 0;
+      const tB = Math.max(0, tA - delayB);
+      const dA = vA * tA;
+      const dB = vB * tB;
+      const horaEncuentro = formatHoursToClock(tStartA + tA);
+
+      const html = `
+        ${finalBanner([
+          { label: 'Tiempo desde salida de A', value: `${fmt(tA)} h` },
+          { label: 'Hora exacta encuentro', value: horaEncuentro },
+          { label: 'Distancia desde A', value: `${fmt(dA)} km` }
+        ])}
+        ${stepCard(
+          'Paso 1: Plantear ecuación de encuentro (dA + dB = D)',
+          'vA · t + vB · (t - Δt) = D',
+          `Diferencia de salida (Δt): B sale <b>${fmt(delayB)} horas</b> (${Math.round(delayB*60)} min) después de A. <br/>
+           ${vA}·t + ${vB}·(t - ${fmt(delayB)}) = ${D} <br/>
+           ${vA + vB}·t - ${fmt(vB * delayB)} = ${D}  ⇒  ${vA + vB}·t = ${fmt(D + vB * delayB)}`,
+          `t (desde salida de A) = ${fmt(D + vB * delayB)} / ${vA + vB} = ${fmt(tA)} horas`
+        )}
+        ${stepCard(
+          'Paso 2: Hora exacta del encuentro',
+          'Hora encuentro = Hora salida A + t',
+          `${hA} + ${fmt(tA)} horas (${Math.round(tA * 60)} minutos)`,
+          `Hora exacta: ${horaEncuentro}`
+        )}
+        ${stepCard(
+          'Paso 3: Distancia recorrida por cada vehículo',
+          'dA = vA · t  |  dB = vB · (t - Δt)',
+          `dA = ${vA} km/h · ${fmt(tA)} h = <b>${fmt(dA)} km</b> <br/>
+           dB = ${vB} km/h · ${fmt(tB)} h = <b>${fmt(dB)} km</b>`,
+          `Desde ciudad A: ${fmt(dA)} km  |  Recorrido por B: ${fmt(dB)} km`
+        )}
+      `;
+      document.getElementById('res-encuentro').innerHTML = html;
+    }
+
+    // 4C. MRUA, Frenado y Caída Libre (Ej. 5, 6 y 9)
+    function loadExampleMRUA(preset) {
+      if (preset === 'ej5') {
+        document.getElementById('mrua-mode').value = 'acel_t';
+        updateMRUAMode();
+        document.getElementById('mrua-vi').value = 5.0;
+        document.getElementById('mrua-vunit').value = 'ms';
+        document.getElementById('mrua-a').value = 2.5;
+        document.getElementById('mrua-t').value = 8.0;
+      } else if (preset === 'ej6') {
+        document.getElementById('mrua-mode').value = 'frenado';
+        updateMRUAMode();
+        document.getElementById('mrua-vi').value = 72;
+        document.getElementById('mrua-vunit').value = 'kmh';
+        document.getElementById('mrua-a').value = 3.5;
+      } else if (preset === 'ej9') {
+        document.getElementById('mrua-mode').value = 'caida';
+        updateMRUAMode();
+        document.getElementById('mrua-vi').value = 0;
+        document.getElementById('mrua-vunit').value = 'ms';
+        document.getElementById('mrua-h').value = 45.0;
+        document.getElementById('mrua-teval').value = 2.0;
+      }
+      calcMRUA();
+    }
+
+    function updateMRUAMode() {
+      const mode = document.getElementById('mrua-mode').value;
+      document.getElementById('mrua-box-a').classList.toggle('hidden', mode === 'caida');
+      document.getElementById('mrua-box-t').classList.toggle('hidden', mode !== 'acel_t');
+      document.getElementById('mrua-box-h').classList.toggle('hidden', mode !== 'caida');
+      document.getElementById('mrua-label-a').textContent = mode === 'frenado'
+        ? 'Desaceleración (magnitud positiva en m/s²)'
+        : 'Aceleración a (m/s²)';
+    }
+
+    function calcMRUA() {
+      const mode = document.getElementById('mrua-mode').value;
+      const viRaw = parseFloat(document.getElementById('mrua-vi').value) || 0;
+      const vUnit = document.getElementById('mrua-vunit').value;
+      const vi = vUnit === 'kmh' ? viRaw / 3.6 : viRaw;
+      const convStep = vUnit === 'kmh'
+        ? stepCard('Paso 0: Conversión de velocidad a m/s', 'v (m/s) = v (km/h) ÷ 3.6', `${viRaw} km/h ÷ 3.6`, `vi = ${fmt(vi)} m/s`)
+        : '';
+
+      let html = '';
+      if (mode === 'acel_t') {
+        const a = parseFloat(document.getElementById('mrua-a').value) || 0;
+        const t = parseFloat(document.getElementById('mrua-t').value) || 0;
+        const vf = vi + a * t;
+        const d = vi * t + 0.5 * a * t * t;
+        html = `
+          ${finalBanner([
+            { label: 'Velocidad Final (vf)', value: `${fmt(vf)} m/s` },
+            { label: 'Distancia Recorrida (d)', value: `${fmt(d)} m` }
+          ])}
+          ${convStep}
+          ${stepCard('Paso 1: Calcular Velocidad Final (vf)', 'vf = vi + a · t', `vf = ${fmt(vi)} + (${a}) · (${t}) = ${fmt(vi)} + ${fmt(a*t)}`, `vf = ${fmt(vf)} m/s`)}
+          ${stepCard('Paso 2: Calcular Distancia Recorrida (d)', 'd = vi · t + ½ · a · t²', `d = (${fmt(vi)})(${t}) + 0.5 · (${a}) · (${t})² = ${fmt(vi*t)} + ${fmt(0.5*a*t*t)}`, `d = ${fmt(d)} m`)}
+        `;
+      } else if (mode === 'frenado') {
+        const decel = Math.abs(parseFloat(document.getElementById('mrua-a').value) || 0);
+        const a = -decel;
+        const t = decel > 0 ? vi / decel : 0;
+        const d = decel > 0 ? (vi * vi) / (2 * decel) : 0;
+        html = `
+          ${finalBanner([
+            { label: 'Tiempo en detenerse (t)', value: `${fmt(t)} s` },
+            { label: 'Distancia de frenado (d)', value: `${fmt(d)} m` }
+          ])}
+          ${convStep}
+          ${stepCard('Paso 1: Tiempo de frenado (vf = 0)', 't = (vf - vi) / a', `t = (0 - ${fmt(vi)}) / (-${decel})`, `t = ${fmt(t)} s`)}
+          ${stepCard('Paso 2: Distancia de frenado', 'd = (vf² - vi²) / (2 · a)', `d = (0² - ${fmt(vi)}²) / (2 · (-${decel})) = -${fmt(vi*vi)} / (-${fmt(2*decel)})`, `d = ${fmt(d)} m`)}
+        `;
+      } else if (mode === 'caida') {
+        const h = parseFloat(document.getElementById('mrua-h').value) || 0;
+        const teval = parseFloat(document.getElementById('mrua-teval').value) || 0;
+        // h = vi*t + 0.5*g*t^2 => 0.5*g*t^2 + vi*t - h = 0
+        const tTotal = (-vi + Math.sqrt(vi * vi + 2 * G * h)) / G;
+        const vImpacto = vi + G * tTotal;
+        const yCaidaEval = vi * teval + 0.5 * G * teval * teval;
+        const hSobreSuelo = Math.max(0, h - yCaidaEval);
+        const vEval = vi + G * teval;
+
+        html = `
+          ${finalBanner([
+            { label: 'Tiempo hasta el suelo', value: `${fmt(tTotal)} s` },
+            { label: 'Velocidad de impacto', value: `${fmt(vImpacto)} m/s` },
+            { label: `Altura a los ${teval} s`, value: `${fmt(hSobreSuelo)} m` }
+          ])}
+          ${convStep}
+          ${stepCard('Paso 1: Tiempo total de caída hasta el suelo', vi === 0 ? 't = √(2 · h / g)' : 'h = vi·t + ½·g·t²', vi === 0 ? `t = √(2 · ${h} / ${G}) = √(${fmt(2*h/G, 4)})` : `Resolviendo ecuación cuadrática con g = ${G} m/s²`, `t = ${fmt(tTotal)} s`)}
+          ${stepCard('Paso 2: Velocidad con la que impacta el suelo', 'vf = vi + g · t', `vf = ${fmt(vi)} + (${G}) · (${fmt(tTotal)})`, `vf = ${fmt(vImpacto)} m/s`)}
+          ${stepCard(`Paso 3: Altura sobre el suelo y velocidad a los t = ${teval} s`, 'y_caída = vi·t + ½·g·t²  |  h_suelo = h - y_caída  |  v = vi + g·t', `Distancia bajada: y_caída = ${fmt(vi)}(${teval}) + 0.5(${G})(${teval})² = <b>${fmt(yCaidaEval)} m</b> <br/> Altura restante sobre el suelo: ${h} - ${fmt(yCaidaEval)} = <b>${fmt(hSobreSuelo)} m</b> <br/> Velocidad en ese instante: ${fmt(vi)} + ${G}(${teval}) = <b>${fmt(vEval)} m/s</b>`, `Altura = ${fmt(hSobreSuelo)} m  |  Velocidad = ${fmt(vEval)} m/s`)}
+        `;
+      }
+      document.getElementById('res-mrua').innerHTML = html;
+    }
+
+    // 4D. Persecución MRU vs MRUA (Ej. 7)
+    function loadExamplePersecucion() {
+      document.getElementById('pers-v').value = 90;
+      document.getElementById('pers-vunit').value = 'kmh';
+      document.getElementById('pers-a').value = 3.0;
+      calcPersecucion();
+    }
+
+    function calcPersecucion() {
+      const vRaw = parseFloat(document.getElementById('pers-v').value) || 0;
+      const vUnit = document.getElementById('pers-vunit').value;
+      const a = parseFloat(document.getElementById('pers-a').value) || 0;
+
+      const v = vUnit === 'kmh' ? vRaw / 3.6 : vRaw;
+      // v * t = 0.5 * a * t^2 => t = 2v / a
+      const t = a > 0 ? (2 * v) / a : 0;
+      const d = v * t;
+      const vfPatrulla = a * t;
+
+      const convStep = vUnit === 'kmh'
+        ? stepCard('Paso 0: Convertir velocidad del automóvil a m/s', 'v = v (km/h) ÷ 3.6', `${vRaw} km/h ÷ 3.6`, `v = ${fmt(v)} m/s`)
+        : '';
+
+      const html = `
+        ${finalBanner([
+          { label: 'Tiempo de alcance (t)', value: `${fmt(t)} s` },
+          { label: 'Distancia encuentro (d)', value: `${fmt(d)} m` },
+          { label: 'Vel. Patrullero al alcanzar', value: `${fmt(vfPatrulla)} m/s` }
+        ])}
+        ${convStep}
+        ${stepCard('Paso 1: Igualar distancias (d_auto = d_patrullero)', 'v · t = ½ · a · t²  ⇒  t = (2 · v) / a', `${fmt(v)} · t = 0.5 · (${a}) · t²  ⇒  t = (2 · ${fmt(v)}) / ${a}`, `t = ${fmt(t)} s`)}
+        ${stepCard('Paso 2: Distancia recorrida hasta el encuentro', 'd = v · t', `d = ${fmt(v)} m/s · ${fmt(t)} s`, `d = ${fmt(d)} m`)}
+        ${stepCard('Paso 3: Velocidad del patrullero en ese instante', 'vf = vi + a · t  (con vi = 0)', `vf = 0 + (${a} m/s²) · (${fmt(t)} s)`, `vf = ${fmt(vfPatrulla)} m/s`)}
+      `;
+      document.getElementById('res-persecucion').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. TRABAJO Y POTENCIA MECÁNICA
+    // =========================================================================
+    function loadExampleTrabajo(preset) {
+      if (preset === 'ej8') {
+        document.getElementById('trab-mode').value = 'fuerza';
+        updateTrabajoMode();
+        document.getElementById('trab-f').value = 60;
+        document.getElementById('trab-theta').value = 0;
+        document.getElementById('trab-d').value = 15;
+        document.getElementById('trab-t').value = 10;
+      } else {
+        document.getElementById('trab-mode').value = 'elevacion';
+        updateTrabajoMode();
+        document.getElementById('trab-m').value = 500;
+        document.getElementById('trab-h').value = 12;
+        document.getElementById('trab-t').value = 20;
+      }
+      calcTrabajo();
+    }
+
+    function updateTrabajoMode() {
+      const mode = document.getElementById('trab-mode').value;
+      document.getElementById('trab-box-fuerza').classList.toggle('hidden', mode !== 'fuerza');
+      document.getElementById('trab-box-elevacion').classList.toggle('hidden', mode !== 'elevacion');
+    }
+
+    function calcTrabajo() {
+      const mode = document.getElementById('trab-mode').value;
+      const t = parseFloat(document.getElementById('trab-t').value) || 0;
+
+      let W = 0;
+      let step1 = '';
+      if (mode === 'fuerza') {
+        const F = parseFloat(document.getElementById('trab-f').value) || 0;
+        const theta = parseFloat(document.getElementById('trab-theta').value) || 0;
+        const d = parseFloat(document.getElementById('trab-d').value) || 0;
+        const cosT = Math.cos(deg2rad(theta));
+        W = F * d * cosT;
+        step1 = stepCard(
+          'Paso 1: Calcular el Trabajo Mecánico (W)',
+          'W = F · d · cos(θ)',
+          `W = ${F} N · ${d} m · cos(${theta}°) = ${F} · ${d} · (${fmt(cosT, 4)})`,
+          `W = ${fmt(W)} J (Joules)`
+        );
+      } else {
+        const m = parseFloat(document.getElementById('trab-m').value) || 0;
+        const h = parseFloat(document.getElementById('trab-h').value) || 0;
+        W = m * G * h;
+        step1 = stepCard(
+          'Paso 1: Calcular el Trabajo al elevar la carga (W)',
+          'W = m · g · h',
+          `W = ${m} kg · ${G} m/s² · ${h} m`,
+          `W = ${fmt(W)} J (Joules)`
+        );
+      }
+
+      const P = t > 0 ? W / t : 0;
+      const html = `
+        ${finalBanner([
+          { label: 'Trabajo Realizado (W)', value: `${fmt(W)} J` },
+          { label: 'Potencia Media (P)', value: `${fmt(P)} W (${fmt(P/1000, 3)} kW)` }
+        ])}
+        ${step1}
+        ${stepCard(
+          'Paso 2: Calcular la Potencia Media Desarrollada (P)',
+          'P = W / t',
+          `P = ${fmt(W)} J / ${t} s`,
+          `P = ${fmt(P)} W (Watts)`
+        )}
+      `;
+      document.getElementById('res-trabajo').innerHTML = html;
+    }
+
+    // Inicializar todos los módulos al cargar la página
+    window.onload = function () {
+      calcVectores();
+      calcCables();
+      calcDCL();
+      calcMRU();
+      calcEncuentro();
+      calcMRUA();
+      calcPersecucion();
+      calcTrabajo();
+    };
+  </script>
+</body>
+</html>
