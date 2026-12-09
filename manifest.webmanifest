@@ -1,0 +1,16 @@
+{
+  "name": "Calculadora y Simulador de Física – Mecánica",
+  "short_name": "Física",
+  "description": "Calculadora y simulador paso a paso de Mecánica: vectores, DCL, cinemática, trabajo y potencia.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

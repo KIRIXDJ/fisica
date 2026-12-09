@@ -2,8 +2,19 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Calculadora y Simulador de Física para Examen</title>
+
+  <!-- App instalable en iPhone/iPad (Añadir a pantalla de inicio) y Android -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Física" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +27,15 @@
       --line: #e2e8f0;
     }
     html { -webkit-text-size-adjust: 100%; }
+
+    /* Modo app en iPhone: no pegar el contenido con la isla ni con la barra inferior */
+    @supports (padding: env(safe-area-inset-top)) {
+      header { padding-top: env(safe-area-inset-top); }
+      body { padding-bottom: env(safe-area-inset-bottom); }
+    }
+    @media (display-mode: standalone) {
+      #ios-hint { display: none !important; }
+    }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -132,6 +152,11 @@
       </div>
     </nav>
   </header>
+
+  <!-- Aviso de instalación, solo en Safari de iPhone/iPad y si aún no está instalada -->
+  <div id="ios-hint" class="no-print hidden bg-blue-50 border-b border-blue-100 text-blue-800 text-xs px-4 py-2 text-center">
+    Para usarla como app: toca <b>Compartir</b> <span aria-hidden="true">⬆︎</span> y elige <b>Añadir a pantalla de inicio</b>.
+  </div>
 
   <!-- Contenedor Principal -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
@@ -326,7 +351,7 @@
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo de $F_{\text{ext}}$ ($\alpha$ °)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ángulo de $F_{\text{ext}}$ ($\alpha$ °) respecto a la superficie</label>
                 <input type="number" id="dcl-alpha" value="30" step="any" oninput="calcDCL()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
@@ -806,7 +831,8 @@
       const rx = f1x + f2x;
       const ry = f1y + f2y;
       const r = Math.sqrt(rx * rx + ry * ry);
-      const thetaR = rx !== 0 ? rad2deg(Math.atan2(ry, rx)) : (ry >= 0 ? 90 : -90);
+      // Si la resultante es nula el ángulo no está definido
+      const thetaR = r < 1e-9 ? null : rad2deg(Math.atan2(ry, rx));
 
       const sign1 = dir1 > 0 ? '+' : '-';
       const sign2 = dir2 > 0 ? '+' : '-';
@@ -814,7 +840,7 @@
       const html = `
         ${finalBanner([
           { label: 'Magnitud Resultante (R)', value: `${fmt(r)} N` },
-          { label: 'Ángulo Resultante (θ)', value: `${fmt(thetaR)}°` },
+          { label: 'Ángulo Resultante (θ)', value: thetaR === null ? '—' : `${fmt(thetaR)}°` },
           { label: 'Componentes (Rx, Ry)', value: `(${fmt(rx)}, ${fmt(ry)}) N` }
         ])}
         ${stepCard(
@@ -842,8 +868,12 @@
         ${stepCard(
           'Paso 4: Ángulo de la resultante respecto al eje +x',
           'θ = tan⁻¹(Ry / Rx)',
-          `θ = tan⁻¹(${fmt(ry)} / ${fmt(rx)})`,
-          `θ = ${fmt(thetaR)}° ${thetaR >= 0 ? '(sobre el eje +x)' : '(debajo del eje +x)'}`
+          thetaR === null
+            ? 'Rx = 0 y Ry = 0: la resultante es nula.'
+            : `θ = tan⁻¹(${fmt(ry)} / ${fmt(rx)})`,
+          thetaR === null
+            ? 'R = 0 N · el ángulo no está definido (no hay dirección)'
+            : `θ = ${fmt(thetaR)}° ${thetaR >= 0 ? '(sobre el eje +x)' : '(debajo del eje +x)'}`
         )}
       `;
       document.getElementById('res-vectores').innerHTML = html;
@@ -1015,11 +1045,14 @@
 
       if (fext > 0 && ftype !== 'none') {
         if (ftype === 'down') {
-          fPerp = fext;
-          extDesc = `Empuje vertical hacia abajo de ${fext} N (suma a la Normal).`;
+          // En una rampa, una fuerza vertical se reparte: F·cosθ aplasta y F·senθ empuja hacia abajo
+          fPerp = fext * Math.cos(deg2rad(theta));
+          fPara = -fext * Math.sin(deg2rad(theta));
+          extDesc = `Empuje vertical hacia abajo de ${fext} N: perpendicular ${fmt(fPerp)} N (suma a la Normal) y paralela ${fmt(Math.abs(fPara))} N rampa abajo.`;
         } else if (ftype === 'up') {
-          fPerp = -fext;
-          extDesc = `Tensión vertical hacia arriba de ${fext} N (resta a la Normal).`;
+          fPerp = -fext * Math.cos(deg2rad(theta));
+          fPara = fext * Math.sin(deg2rad(theta));
+          extDesc = `Tensión vertical hacia arriba de ${fext} N: perpendicular ${fmt(Math.abs(fPerp))} N (resta a la Normal) y paralela ${fmt(Math.abs(fPara))} N rampa arriba.`;
         } else if (ftype === 'pull_angle') {
           fPerp = -fext * Math.sin(deg2rad(alpha));
           fPara = fext * Math.cos(deg2rad(alpha));
@@ -1038,26 +1071,16 @@
       const N = Math.max(0, Wy + fPerp);
       const fk = mu * N;
 
-      // Análisis de aceleración a lo largo de la superficie
+      // Análisis de aceleración a lo largo de la superficie (+ = hacia arriba de la rampa)
       let fNet = 0;
-      let dirText = 'En reposo (a = 0)';
-      if (theta > 0 && fPara === 0) {
-        // Deslizamiento rampa abajo
-        fNet = Math.max(0, Wx - fk);
-        dirText = fNet > 0 ? 'Desliza rampa abajo' : 'Detenido por fricción';
-      } else {
-        // Fuerza externa intenta mover hacia la derecha / rampa arriba contra Wx y fk
-        const driving = fPara - Wx;
-        if (driving > fk) {
-          fNet = driving - fk;
-          dirText = theta > 0 ? 'Sube por la rampa' : 'Avanza hacia la derecha';
-        } else if (Wx - fPara > fk) {
-          fNet = (Wx - fPara) - fk;
-          dirText = 'Desliza rampa abajo';
-        } else {
-          fNet = 0;
-          dirText = 'En equilibrio / reposo';
-        }
+      let dirText = 'En equilibrio / reposo';
+      const driving = fPara - Wx;
+      if (driving > fk) {
+        fNet = driving - fk;
+        dirText = theta > 0 ? 'Sube por la rampa' : 'Avanza hacia la derecha';
+      } else if (-driving > fk) {
+        fNet = -driving - fk;
+        dirText = theta > 0 ? 'Desliza rampa abajo' : 'Se mueve hacia la izquierda';
       }
       const a = m > 0 ? fNet / m : 0;
 
@@ -1111,13 +1134,17 @@
         } else if (ftype === 'pull_angle') {
           const ex = cx + 65 * Math.cos(deg2rad(alpha));
           const ey = cy - 65 * Math.sin(deg2rad(alpha));
-          extArrow = `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
-                      <text x="${ex + 4}" y="${ey}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N, ${alpha}°)</text>`;
+          extArrow = `<g transform="rotate(${rot}, ${cx}, ${cy})">
+                        <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                        <text x="${ex + 4}" y="${ey}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N, ${alpha}°)</text>
+                      </g>`;
         } else if (ftype === 'push_angle') {
           const sx = cx - 65 * Math.cos(deg2rad(alpha));
           const sy = cy - 65 * Math.sin(deg2rad(alpha));
-          extArrow = `<line x1="${sx}" y1="${sy}" x2="${cx - 12}" y2="${cy - 6}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
-                      <text x="${sx - 10}" y="${sy - 6}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N)</text>`;
+          extArrow = `<g transform="rotate(${rot}, ${cx}, ${cy})">
+                        <line x1="${sx}" y1="${sy}" x2="${cx - 12}" y2="${cy - 6}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
+                        <text x="${sx - 10}" y="${sy - 6}" fill="#34d399" font-size="11" font-weight="bold">F (${fext}N)</text>
+                      </g>`;
         } else if (ftype === 'parallel_up') {
           extArrow = `<g transform="rotate(${rot}, ${cx}, ${cy})">
                         <line x1="${cx}" y1="${cy}" x2="${cx + 68}" y2="${cy}" stroke="#10b981" stroke-width="3" marker-end="url(#dcl-green)" />
@@ -1271,15 +1298,22 @@
 
       const tStartA = parseTimeToHours(hA);
       const tStartB = parseTimeToHours(hB);
-      const delayB = Math.max(0, tStartB - tStartA); // horas que B sale después de A
+      const deltaB = tStartB - tStartA; // + = B sale después de A, - = B sale antes
 
-      // dA + dB = D => vA * t + vB * (t - delayB) = D => (vA + vB)*t = D + vB * delayB
+      // dA + dB = D  =>  vA·t + vB·(t - deltaB) = D  =>  (vA + vB)·t = D + vB·deltaB
       const denom = vA + vB;
-      const tA = denom > 0 ? (D + vB * delayB) / denom : 0;
-      const tB = Math.max(0, tA - delayB);
+      const tA = denom > 0 ? Math.max(0, (D + vB * deltaB) / denom) : 0;
+      const tB = tA - deltaB;
       const dA = vA * tA;
       const dB = vB * tB;
       const horaEncuentro = formatHoursToClock(tStartA + tA);
+
+      const cuandoB = deltaB === 0
+        ? 'Los dos salen a la misma hora (Δt = 0).'
+        : deltaB > 0
+          ? `B sale <b>${fmt(deltaB)} h</b> (${Math.round(deltaB * 60)} min) <b>después</b> de A.`
+          : `B sale <b>${fmt(-deltaB)} h</b> (${Math.round(-deltaB * 60)} min) <b>antes</b> de A, así que ya lleva ventaja.`;
+      const signo = deltaB >= 0 ? '-' : '+';
 
       const html = `
         ${finalBanner([
@@ -1290,10 +1324,10 @@
         ${stepCard(
           'Paso 1: Plantear ecuación de encuentro (dA + dB = D)',
           'vA · t + vB · (t - Δt) = D',
-          `Diferencia de salida (Δt): B sale <b>${fmt(delayB)} horas</b> (${Math.round(delayB*60)} min) después de A. <br/>
-           ${vA}·t + ${vB}·(t - ${fmt(delayB)}) = ${D} <br/>
-           ${vA + vB}·t - ${fmt(vB * delayB)} = ${D}  ⇒  ${vA + vB}·t = ${fmt(D + vB * delayB)}`,
-          `t (desde salida de A) = ${fmt(D + vB * delayB)} / ${vA + vB} = ${fmt(tA)} horas`
+          `${cuandoB} <br/>
+           ${vA}·t + ${vB}·(t ${signo} ${fmt(Math.abs(deltaB))}) = ${D} <br/>
+           ${vA + vB}·t ${signo} ${fmt(Math.abs(vB * deltaB))} = ${D}  ⇒  ${vA + vB}·t = ${fmt(D + vB * deltaB)}`,
+          `t (desde salida de A) = ${fmt(D + vB * deltaB)} / ${vA + vB} = ${fmt(tA)} horas`
         )}
         ${stepCard(
           'Paso 2: Hora exacta del encuentro',
@@ -1556,6 +1590,18 @@
       next.click();
       e.preventDefault();
     });
+
+    // Aviso de "Añadir a pantalla de inicio" en iOS (Safari, fuera del modo app)
+    (function () {
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      if (isIOS && !isStandalone) document.getElementById('ios-hint').classList.remove('hidden');
+    })();
+
+    // Service worker: permite abrir la app sin conexión
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
   </script>
 </body>
 </html>
