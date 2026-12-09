@@ -155,7 +155,8 @@
 
   <!-- Aviso de instalación, solo en Safari de iPhone/iPad y si aún no está instalada -->
   <div id="ios-hint" class="no-print hidden bg-blue-50 border-b border-blue-100 text-blue-800 text-xs px-4 py-2 text-center">
-    Para usarla como app: toca <b>Compartir</b> <span aria-hidden="true">⬆︎</span> y elige <b>Añadir a pantalla de inicio</b>.
+    <span>Para usarla como app: toca <b>Compartir</b> y elige <b>Añadir a pantalla de inicio</b>.</span>
+    <button onclick="document.getElementById('ios-hint').remove(); localStorage.setItem('ios-hint-oculto', '1')" aria-label="Ocultar aviso" class="ml-2 align-middle text-blue-500 hover:text-blue-800 font-bold px-1">✕</button>
   </div>
 
   <!-- Contenedor Principal -->
@@ -1595,7 +1596,9 @@
     (function () {
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-      if (isIOS && !isStandalone) document.getElementById('ios-hint').classList.remove('hidden');
+      if (isIOS && !isStandalone && !localStorage.getItem('ios-hint-oculto')) {
+        document.getElementById('ios-hint').classList.remove('hidden');
+      }
     })();
 
     // Service worker: permite abrir la app sin conexión
